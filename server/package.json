@@ -1,0 +1,25 @@
+{
+  "name": "slow-ember-shop-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API for the Slow Ember coffee shop",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch index.js",
+    "start": "node --env-file-if-exists=.env index.js",
+    "setup:env": "node scripts/setup-env.js",
+    "db:setup": "node --env-file-if-exists=.env db/setup.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3"
+  }
+}
