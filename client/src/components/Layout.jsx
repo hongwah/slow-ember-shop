@@ -38,6 +38,7 @@ export function Footer() {
         <p>Slow Ember is a concept brand made for a portfolio project.</p>
         <p className="muted">
           This is a demo shop: no payment is taken and nothing is shipped. Please do not enter real personal details.
+          Test orders on the live demo are deleted automatically after 7 days.
         </p>
       </div>
     </footer>

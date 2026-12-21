@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { createProductsRouter } from './routes/products.js';
@@ -59,6 +61,24 @@ export function createApp({ pool, config }) {
   app.use('/api/orders', orderLimiter, createOrdersRouter(pool));
   app.use('/api/auth', noStore, createAuthRouter({ pool, jwtSecret: config.jwtSecret, loginLimiter }));
   app.use('/api/admin', noStore, requireAdmin, createAdminRouter(pool));
+
+  // When the React app has been built (client/dist), this server hands it out too,
+  // so the whole shop lives at one address. This is how the live demo runs.
+  const indexFile = path.join(config.clientDistDir, 'index.html');
+  if (existsSync(indexFile)) {
+    // Vite puts a content hash in every file name under /assets, so browsers can keep them for a year.
+    app.use('/assets', express.static(path.join(config.clientDistDir, 'assets'), { immutable: true, maxAge: '1y' }));
+    app.use(express.static(config.clientDistDir, { index: false }));
+    // Any other page address (/cart, /admin, ...) gets index.html, and React Router shows the right page.
+    app.use((req, res, next) => {
+      const isApi = req.path === '/api' || req.path.startsWith('/api/');
+      if (req.method !== 'GET' || isApi || path.extname(req.path)) {
+        return next();
+      }
+      res.set('Cache-Control', 'no-cache');
+      res.sendFile(indexFile);
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);

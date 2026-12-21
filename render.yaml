@@ -1,0 +1,27 @@
+# Render Blueprint for the live demo: one free web service that serves the
+# Express API and the built React app from the same address.
+# Secrets are never written here: Render asks for the `sync: false` values
+# when the Blueprint is first created, and generates JWT_SECRET itself.
+services:
+  - type: web
+    name: slow-ember-shop
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: cd client && npm ci --include=dev && npm run build && cd ../server && npm ci && npm run db:setup
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ORDER_RETENTION_DAYS
+        value: "7"
